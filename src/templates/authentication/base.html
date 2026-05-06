@@ -6,6 +6,25 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>{% block title %}Authentication System{% endblock %}</title>
         <style>
+            :root {
+                --clr: #f7c6a1;
+                --clr-alpha: rgb(247, 197, 159, 0.1);
+                --button-group-border: #3534343a;
+                --regular-button-text: #000000;
+                --regular-button-hover-bg: #0000000d;
+                --selected-button-text: #f0f5f2;
+                --selection-bg: #3e5b4d;
+                --text: #03100e;
+                --background: #e1eae6;
+                --primary: #344c40;
+                --primary-bg: #ffffff;
+                --on-primary: #ffffff;
+                --secondary-bg: #fbe3d0;
+                --secondary: #f7c6a1;
+                --on-secondary: #f3aa72;
+                --accent: #df53ca;
+                --button-group-bg: #ffffff;
+            }
             * {
                 margin: 0;
                 padding: 0;
@@ -14,7 +33,8 @@
 
             body {
                 font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+                background-color: var(--background);
                 min-height: 100vh;
                 padding: 20px;
             }

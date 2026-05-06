@@ -83,7 +83,7 @@
         background: var(--button-group-bg);
         border: 1px solid var(--button-group-border);
         border-left: none;
-        width: 300px;
+        min-width: 200px;
         height: 100%;
     }
 
@@ -150,7 +150,7 @@
     /* Sidebar container animation */
     .sidebar-container {
         position: relative;
-        overflow: hidden;
+        /* overflow: hidden; */
     }
 
     .sidebar {
@@ -262,6 +262,7 @@
     >
         <div class="sidebar-header flex justify-between items-center">
             <span class="sidebar-title">Files</span>
+            <button id="uploadBtn">📁</button>
             <button class="sidebar-new-btn">+</button>
         </div>
         <ul class="sidebar-list overflow-auto flex-grow-1"></ul>

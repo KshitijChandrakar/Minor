@@ -12,19 +12,22 @@
     position: relative;
     width: fit-content;
     padding: 10px 20px;
-    background-color: var(--primary);
+    background-color: var(--background); /* inactive bg */
+    color: var(--primary); /* inactive text */
+    border: 1px solid var(--primary); /* thin primary border */
     border-radius: 50px;
     z-index: 1;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--on-primary);
-    border-width: 0;
     font-size: 0.9em;
     font-weight: 600;
     transition: all 0.3s;
 }
+
 #checkboxLivePreview:checked + .switchButton {
-    background-color: var(--selection-bg);
+    background-color: var(--primary); /* active bg */
+    color: var(--on-primary); /* active text */
+    border-color: transparent; /* hide border */
 }

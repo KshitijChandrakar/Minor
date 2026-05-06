@@ -279,3 +279,5 @@ export function fetchInitialFiles() {
             throw error;
         });
 }
+
+window.fileStore = fileStore;
