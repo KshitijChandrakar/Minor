@@ -27,6 +27,37 @@ export function setMainFile(name) {
 export function putFile(name, content) {
     fileStore[name] = content;
     renderSidebar();
+    syncFileToServer(name, content);
+}
+
+function syncFileToServer(name, content) {
+    const projectId = window.projectId; // replace with however you get the project ID
+
+    fetch("/api/filesChange", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            [projectId]: [
+                {
+                    filename: name,
+                    newContent: content,
+                },
+            ],
+        }),
+    })
+        .then(function (response) {
+            return response.json();
+        })
+        .then(function (data) {
+            if (data.status !== "OK") {
+                console.error("File sync failed:", data.error);
+            }
+        })
+        .catch(function (err) {
+            console.error("File sync error:", err);
+        });
 }
 
 // Rename a file (preserves content, updates activeFile / mainFile if needed)
