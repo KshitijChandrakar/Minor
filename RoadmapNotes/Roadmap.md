@@ -5,15 +5,18 @@
 - [x] Filesystem Management
 - [x] Offline Support and Sync
 - [x] Version Control and Management
+
+---
+
 - [x] Multi-format export
-- [ ] Better editor with support for docx
+- [x] Better editor with support for docx
 - [x] Implementation of Language Servers
 - [x] Document Hiearchy
 - [ ] User Roles and Permission
 - [x] Project Management
 - [ ] Real-Time Collaboration
 - [ ] Templates
-- [ ] Syntax Highlighting
+- [x] Syntax Highlighting
 
 # Omitted
 

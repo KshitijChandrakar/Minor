@@ -18,7 +18,7 @@ Prepared by
     align: (center,center,center,),
     table.header(table.cell(align: center)[#strong[Specialization];], table.cell(align: center)[#strong[SAP
       ID];], table.cell(align: center)[#strong[Name];],),
-    [Data Science], [500124827], [Kshitij Chandrakar],
+    [[Data Science], [500124827], [Kshitij Chandrakar],
     [Data Science], [500124609], [Nitin Kumai],
     [Data Science], [500124417], [Ansh negi],
     table.hline(),

@@ -162,31 +162,16 @@
     .search-box {
         display: flex;
         align-items: center;
-        gap: 8px;
-        background: var(--background);
-        border: 1px solid #e0ecea;
-        border-radius: 8px;
-        padding: 6px 12px;
-        font-family: inherit;
-        font-size: 13px;
-        color: var(--text);
         width: 200px;
-        transition: border-color 0.15s;
     }
     .search-box:focus-within {
-        border-color: var(--selection-bg);
     }
     .search-box input {
         border: none;
         background: transparent;
-        outline: none;
-        font-family: inherit;
-        font-size: 13px;
-        color: var(--text);
         width: 100%;
     }
     .search-box input::placeholder {
-        color: #aab8b6;
     }
 
     table {
@@ -343,14 +328,11 @@
 
 <!-- NAV -->
 {% include "authentication/nav.html" %}
-<!-- PAGE -->
 <div class="page">
     <!-- HEADER ROW -->
     <div class="header-row">
         <div class="welcome-block">
-            <h1>
-                Welcome back, <span id="hero-name">{{ user.name }}</span> 👋
-            </h1>
+            <h1>Welcome back, <span id="hero-name">{{ user.name }}</span></h1>
         </div>
         <button class="switchButton" onclick="createProject()">
             Create Project
@@ -386,22 +368,7 @@
     <div class="table-card">
         <div class="table-card-header">
             <h2>All Projects</h2>
-            <div class="search-box">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <circle
-                        cx="6"
-                        cy="6"
-                        r="4.5"
-                        stroke="#aab8b6"
-                        stroke-width="1.4"
-                    />
-                    <path
-                        d="M10 10l2.5 2.5"
-                        stroke="#aab8b6"
-                        stroke-width="1.4"
-                        stroke-linecap="round"
-                    />
-                </svg>
+            <div class="search-box switchButton">
                 <input
                     type="text"
                     id="search-input"
@@ -414,14 +381,12 @@
                 <thead>
                     <tr>
                         <th>Project</th>
-                        <th>ID</th>
-                        <th>Status</th>
                         <th></th>
                     </tr>
                 </thead>
                 <tbody id="project-tbody">
                     <tr>
-                        <td colspan="4">
+                        <td colspan="2">
                             <div class="table-empty table-loading">
                                 <p>Loading projects…</p>
                             </div>
@@ -442,27 +407,70 @@
 
         let allProjects = [];
 
-        // ── Helpers ──────────────────────────────────────────────
-        function initials(name) {
-            return (name || "?")
-                .split(" ")
-                .map((w) => w[0])
-                .join("")
-                .toUpperCase()
-                .slice(0, 2);
-        }
+        // Expose project actions globally for inline onclick handlers
+        window.deleteProject = function (projectId) {
+            if (!confirm("Are you sure you want to delete this project?"))
+                return;
 
-        function getStatus(project) {
-            // You can derive real status from your data; for now alternate as demo
-            return project[2] || (Math.random() > 0.35 ? "Active" : "Draft");
-        }
+            fetch(`/api/deleteProject/${encodeURIComponent(projectId)}`, {
+                method: "GET",
+            })
+                .then((response) => {
+                    if (!response.ok) throw new Error("Failed to delete");
+                    // Remove from local array and re-render
+                    allProjects = allProjects.filter((p) => p[0] !== projectId);
+                    const currentSearch = searchInput.value.toLowerCase();
+                    const filtered = allProjects.filter((p) => {
+                        const name = (p[1] || "").toLowerCase();
+                        const id = String(p[0] || "").toLowerCase();
+                        return (
+                            name.includes(currentSearch) ||
+                            id.includes(currentSearch)
+                        );
+                    });
+                    renderTable(filtered);
+                })
+                .catch((err) =>
+                    alert("Error deleting project: " + err.message),
+                );
+        };
+
+        window.renameProject = function (projectId) {
+            const newName = prompt("Enter new project name:");
+            if (!newName) return;
+
+            fetch(
+                `/api/renameProject/${encodeURIComponent(projectId)}/${encodeURIComponent(newName)}`,
+                { method: "GET" },
+            )
+                .then((response) => {
+                    if (!response.ok) throw new Error("Failed to rename");
+                    // Update local array with new name
+                    const project = allProjects.find((p) => p[0] === projectId);
+                    if (project) project[1] = newName;
+                    // Re-apply search filter
+                    const currentSearch = searchInput.value.toLowerCase();
+                    const filtered = allProjects.filter((p) => {
+                        const name = (p[1] || "").toLowerCase();
+                        const id = String(p[0] || "").toLowerCase();
+                        return (
+                            name.includes(currentSearch) ||
+                            id.includes(currentSearch)
+                        );
+                    });
+                    renderTable(filtered);
+                })
+                .catch((err) =>
+                    alert("Error renaming project: " + err.message),
+                );
+        };
 
         function renderTable(projects) {
             tbody.innerHTML = "";
 
             if (!projects.length) {
                 tbody.innerHTML = `
-        <tr><td colspan="4">
+        <tr><td colspan="2">
           <div class="table-empty">
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
               <rect x="6" y="10" width="28" height="22" rx="3" stroke="#aab8b6" stroke-width="2"/>
@@ -479,28 +487,23 @@
                 if (!Array.isArray(project) || project.length < 2) return;
                 const [id, name] = project;
                 const display = name && name !== "" ? name : `Project ${id}`;
-                const status = getStatus(project);
-                const badgeClass =
-                    status === "Active" ? "badge-active" : "badge-draft";
-                const encodedId = encodeURIComponent(id);
+                // Escape single quotes for inline onclick strings
+                const safeId = id.replace(/'/g, "\\'");
 
                 const tr = document.createElement("tr");
-                tr.onclick = () => (window.location = `/editor/${encodedId}`);
                 tr.innerHTML = `
         <td>
-          <div class="project-name-cell">
-            <div class="project-icon">${initials(display)}</div>
-            <a href="/editor/${encodedId}" onclick="event.stopPropagation()">${display}</a>
-          </div>
+          <div class="project-name-cell">${display}</div>
         </td>
-        <td style="color:#8a9e9c; font-size:12px; font-family:monospace">${id}</td>
-        <td><span class="badge ${badgeClass}">${status}</span></td>
-        <td style="text-align:right">
-          <button class="row-action" onclick="event.stopPropagation(); window.location='/editor/${encodedId}'">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M1 11L4.5 7.5M8.5 1L11 3.5L4.5 10H2V7.5L8.5 1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
-            </svg>
+        <td class="flex justify-end" style="text-align:right; white-space: nowrap;">
+          <button class="switchButton mh1" onclick="event.stopPropagation(); window.location='/editor/${encodeURIComponent(id)}'">
             Open
+          </button>
+          <button class="switchButton mh1 " onclick="event.stopPropagation(); renameProject('${safeId}')">
+            Rename
+          </button>
+          <button class="switchButton mh1" onclick="event.stopPropagation(); deleteProject('${safeId}')">
+            Delete
           </button>
         </td>`;
                 tbody.appendChild(tr);
@@ -535,7 +538,7 @@
             .catch((err) => {
                 console.error("Error fetching projects:", err);
                 tbody.innerHTML = `
-        <tr><td colspan="4">
+        <tr><td colspan="2">
           <div class="table-empty">
             <p>Failed to load projects. Please try refreshing the page.</p>
           </div>
@@ -557,5 +560,4 @@
         } catch (e) {}
     })();
 </script>
-
 {% endblock %}

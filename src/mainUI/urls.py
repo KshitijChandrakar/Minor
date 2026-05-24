@@ -22,4 +22,6 @@ urlpatterns = [
     path("api/filesList", api.filesList),
     # path("", views.homepage),
     path("api/createProject/<str:project_name>", api.createProject),
+    path("api/deleteProject/<str:project_id>", api.projectDelete),
+    path("api/renameProject/<str:project_id>/<str:newName>", api.projectRename),
 ]

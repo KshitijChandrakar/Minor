@@ -1,6 +1,11 @@
 from random import random
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
+from django.contrib.auth.decorators import login_required
+import json
+from .models import User
 from django.shortcuts import render, redirect
-
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -49,14 +54,6 @@ def filesFetch(request, projectID):
         return JsonResponse(
             {"success": False, "message": f"Error fetching files: {str(e)}"}, status=500
         )
-
-
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
-from django.contrib.auth.decorators import login_required
-import json
-from .models import User
 
 
 # @require_http_methods(["POST"])
@@ -195,6 +192,78 @@ def filesList(request):
         print(e)
         return JsonResponse(
             {"success": False, "message": f"Error fetching files: {str(e)}"}, status=500
+        )
+
+
+@csrf_exempt
+@login_required
+def projectDelete(request, project_id):
+    try:
+        user = request.user
+        file_store = user.file_store
+
+        # Convert project_id to string for dictionary lookup
+        project_id = str(project_id)
+
+        if project_id not in file_store:
+            return JsonResponse(
+                {"success": False, "message": "Project not found"}, status=404
+            )
+
+        # Remove the project entry
+        del file_store[project_id]
+        user.file_store = file_store
+        user.save()
+
+        return JsonResponse(
+            {"success": True, "message": f"Project '{project_id}' deleted successfully"}
+        )
+
+    except Exception as e:
+        return JsonResponse(
+            {"success": False, "message": f"Error deleting project: {str(e)}"},
+            status=500,
+        )
+
+
+@csrf_exempt
+@login_required
+def projectRename(request, project_id, newName):
+    try:
+        user = request.user
+        file_store = user.file_store
+
+        project_id = str(project_id)
+        newName = str(newName).strip()
+
+        if not newName:
+            return JsonResponse(
+                {"success": False, "message": "New name cannot be empty"}, status=400
+            )
+
+        if project_id not in file_store:
+            return JsonResponse(
+                {"success": False, "message": "Project not found"}, status=404
+            )
+
+        # Update the project name
+        file_store[project_id]["project_name"] = newName
+        user.file_store = file_store
+        user.save()
+
+        return JsonResponse(
+            {
+                "success": True,
+                "message": f"Project renamed to '{newName}'",
+                "project_id": project_id,
+                "new_name": newName,
+            }
+        )
+
+    except Exception as e:
+        return JsonResponse(
+            {"success": False, "message": f"Error renaming project: {str(e)}"},
+            status=500,
         )
 
 

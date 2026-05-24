@@ -8,7 +8,10 @@ import json
 
 
 def homepage(request):
-    return render(request, "authentication/homepage.html")
+    context = {}
+    if request.user.is_authenticated:
+        context["user"] = request.user
+    return render(request, "authentication/homepage.html", context)
 
 
 def register_view(request):
@@ -34,7 +37,6 @@ def register_view(request):
 def login_view(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
-
     if request.method == "POST":
         form = UserLoginForm(request, data=request.POST)
         if form.is_valid():
@@ -44,7 +46,6 @@ def login_view(request):
             if user is not None:
                 login(request, user)
                 messages.success(request, f"Welcome back, {user.name}!")
-
                 # Redirect to next parameter if exists
                 next_url = request.GET.get("next")
                 if next_url:
@@ -54,7 +55,6 @@ def login_view(request):
             messages.error(request, "Invalid email or password")
     else:
         form = UserLoginForm()
-
     return render(request, "authentication/login.html", {"form": form})
 
 
@@ -75,13 +75,13 @@ def dashboard_view(request):
     return render(request, "authentication/dashboard.html", context)
 
 
-@login_required
-def get_user_profile_view(request):
-    user = request.user
-    profile_data = {
-        "email": user.email,
-        "name": user.name,
-        "file_store": user.file_store,
-        "date_joined": user.date_joined.isoformat(),
-    }
-    return JsonResponse(profile_data)
+# @login_required
+# def get_user_profile_view(request):
+#     user = request.user
+#     profile_data = {
+#         "email": user.email,
+#         "name": user.name,
+#         "file_store": user.file_store,
+#         "date_joined": user.date_joined.isoformat(),
+#     }
+#     return JsonResponse(profile_data)
