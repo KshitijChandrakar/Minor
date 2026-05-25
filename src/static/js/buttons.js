@@ -62,12 +62,15 @@ updateButtonStyles();
 
 async function setState(newState) {
     window.currentState = newState;
-    fileStore[activeFile] = await window.toJSON(window.editorAPI.getValue());
-    updateButtonStyles();
 
-    window.editorAPI.loadValue(
-        await window.toCurrent(fileStore[activeFile] ?? ""),
-    );
+    // let currentText = await window.toJSON(window.editorAPI.getValue());
+    // fileStore[activeFile] = currentText;
+    window.saveFileToFilestore();
+    updateButtonStyles();
+    let a = await window.toCurrent(fileStore[activeFile] ?? "", newState);
+
+    console.log("New State set to", newState, "Converted", fileStore[activeFile], "To", a, window.formatMap[window.currentState]);
+    window.editorAPI.loadValue(a);
 
     renderSidebar();
 }

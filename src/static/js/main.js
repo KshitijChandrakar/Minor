@@ -92,9 +92,12 @@ const debouncedHandler = debounce(async (value) => {
 
 window.debouncedHandler = debouncedHandler;
 
-const saveFileToFilestore = debounce(async () => {
-    fileStore[activeFile] = await window.toJSON(window.editorAPI.getValue());
-}, 500);
+const saveFileToFilestore = () => {
+    window.toJSON(window.editorAPI.getValue()).then((result) => {
+        fileStore[activeFile] = result;
+        return;
+    });
+};
 
 window.saveFileToFilestore = saveFileToFilestore;
 

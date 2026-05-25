@@ -64,13 +64,17 @@ export function toJSON(text1) {
         });
 }
 
-export function toCurrent(text1) {
+export function toCurrent(text1, currentState1 = null) {
     if (text1.length === 0) return Promise.resolve(text1);
+    if (currentState1 === null) {
+        currentState1 = window.currentState;
+    }
+    // console.log("Current State converting from json to", currentState1, "text", text1);
     return window.pandocModule
         .convert(
             {
-                to: window.formatMap[window.currentState],
                 from: "json",
+                to: window.formatMap[currentState1],
                 "output-file": "output.txt",
             },
             text1,
