@@ -2,7 +2,7 @@ import { previewSvg } from "./main.js";
 let typstLoaded = false;
 let typstLoadingPromise = null;
 
-window.loadTypst = async function () {
+export async function loadTypst () {
     if (typstLoaded && typeof $typst !== "undefined") return;
     if (typstLoadingPromise) return typstLoadingPromise;
 
@@ -30,12 +30,12 @@ window.loadTypst = async function () {
 
     return typstLoadingPromise;
 };
-
-loadTypst()
-    .then(() => {
-        console.log("Loaded Typst");
-        previewSvg(fileStore[mainFile] ?? "");
-    })
-    .catch((err) => {
-        console.error("Failed to load Typst:", err);
-    });
+window.loadTypst = loadTypst;
+// loadTypst()
+//     .then(() => {
+//         console.log("Loaded Typst");
+//         previewSvg(fileStore[mainFile] ?? "");
+//     })
+//     .catch((err) => {
+//         console.error("Failed to load Typst:", err);
+//     });

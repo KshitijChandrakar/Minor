@@ -251,7 +251,9 @@ export function renderSidebar() {
 export function switchToFile(name) {
     // Save current textarea → fileStore before switching
     if (window.editorAPI.getValue)
-        fileStore[activeFile] = window.editorAPI.getValue();
+        window
+            .toJSON(window.editorAPI.getValue())
+            .then((result) => (fileStore[activeFile] = result));
 
     const sidebar = document.getElementById("files-sidebar");
     const list = sidebar.querySelector(".sidebar-list");

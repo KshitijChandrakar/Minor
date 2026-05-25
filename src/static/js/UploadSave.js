@@ -6,7 +6,7 @@ export async function SaveToServer(s) {
     if (filesChanged[activeFile] != true) return;
 
     // Get the content from fileStore if the file hasn't been changed
-    const fileContent = fileStore[activeFile];
+    const fileContent = await window.toJSON(fileStore[activeFile]);
     let projectId = window.projectId;
 
     // If you want to only send the active file that has changed:

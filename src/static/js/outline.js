@@ -96,18 +96,7 @@ function buildOutline(data) {
 }
 
 async function outliner() {
-    let a = JSON.parse(
-        await (
-            await window.pandocModule.convert(
-                {
-                    from: window.formatMap[window.currentState],
-                    to: "json",
-                    "output-file": "output.txt",
-                },
-                window.editorAPI.getValue(),
-            )
-        ).files["output.txt"].text(),
-    );
+    let a = JSON.parse(await window.toJSON(window.editorAPI.getValue()));
 
     const sidebar = document.getElementById("outline-sidebar-content");
     let b = extractAllHeaders(a);

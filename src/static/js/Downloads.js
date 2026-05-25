@@ -62,7 +62,7 @@ export async function makeFiles(format) {
     const fromFormat = window.formatMap[window.currentState];
     const toFormat = window.formatMap[format];
 
-    fileStore[activeFile] = window.editorAPI.getValue();
+    fileStore[activeFile] = window.toJSON(window.editorAPI.getValue());
 
     const fileNames = Object.keys(fileStore);
     const convertedMap = {}; // name → converted string

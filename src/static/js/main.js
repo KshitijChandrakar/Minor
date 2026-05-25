@@ -16,45 +16,45 @@ let LivePreview = document.getElementById("checkboxLivePreview");
 let compileButton = document.getElementById("compile");
 
 // ─── Typst loading ───────────────────────────────────────────────────────────
-let typstLoaded = false;
-let typstLoadingPromise = null;
-
-window.loadTypst = async function () {
-    if (typstLoaded && typeof $typst !== "undefined") return;
-    if (typstLoadingPromise) return typstLoadingPromise;
-
-    typstLoadingPromise = new Promise((resolve, reject) => {
-        const typstScript = document.createElement("script");
-        typstScript.type = "module";
-        typstScript.src = "/static/js/typst.js";
-        typstScript.id = "typst";
-        typstScript.onload = () => {
-            const checkTypst = () => {
-                if (typeof $typst !== "undefined") {
-                    typstLoaded = true;
-                    resolve();
-                } else {
-                    setTimeout(checkTypst, 100);
-                }
-            };
-            checkTypst();
-        };
-        typstScript.onerror = () => reject(new Error("Failed to load Typst"));
-        document.head.appendChild(typstScript);
-    });
-
-    return typstLoadingPromise;
-};
-
-loadTypst()
-    .then(() => {
-        console.log("Loaded Typst");
-        previewSvg(fileStore[mainFile] ?? "");
-    })
-    .catch((err) => {
-        console.error("Failed to load Typst:", err);
-    });
-
+// let typstLoaded = false;
+// let typstLoadingPromise = null;
+//
+// window.loadTypst = async function () {
+//     if (typstLoaded && typeof $typst !== "undefined") return;
+//     if (typstLoadingPromise) return typstLoadingPromise;
+//
+//     typstLoadingPromise = new Promise((resolve, reject) => {
+//         const typstScript = document.createElement("script");
+//         typstScript.type = "module";
+//         typstScript.src = "/static/js/typst.js";
+//         typstScript.id = "typst";
+//         typstScript.onload = () => {
+//             const checkTypst = () => {
+//                 if (typeof $typst !== "undefined") {
+//                     typstLoaded = true;
+//                     resolve();
+//                 } else {
+//                     setTimeout(checkTypst, 100);
+//                 }
+//             };
+//             checkTypst();
+//         };
+//         typstScript.onerror = () => reject(new Error("Failed to load Typst"));
+//         document.head.appendChild(typstScript);
+//     });
+//
+//     return typstLoadingPromise;
+// };
+//
+// loadTypst()
+//     .then(() => {
+//         console.log("Loaded Typst");
+//         previewSvg(fileStore[mainFile] ?? "");
+//     })
+//     .catch((err) => {
+//         console.error("Failed to load Typst:", err);
+//     });
+//
 // ─── Preview ─────────────────────────────────────────────────────────────────
 let lastContent = null;
 
@@ -176,19 +176,28 @@ LivePreview.addEventListener("change", (e) => {
 });
 
 compileButton.addEventListener("click", () => {
-    const currentValue = window.editorAPI.getValue();
+    let currentValue;
+    window.toJSON(window.editorAPI.getValue()).then((result) => {
+        currentValue = result;
+    });
     fileStore[activeFile] = currentValue;
     performCompilation(currentValue);
 });
 
 // ─── File switching wiring ────────────────────────────────────────────────────
 window.onActiveFileChange = (name) => {
-    window.editorAPI.loadValue(fileStore[name] ?? "");
-    debouncedHandler(window.editorAPI.getValue());
+    window
+        .toCurrent(fileStore[name] ?? "")
+        .then((result) => window.editorAPI.loadValue(result));
+    window
+        .toJSON(window.editorAPI.getValue())
+        .then((result) => debouncedHandler(result));
 };
 
 window.onMainFileChange = () => {
-    debouncedHandler(window.editorAPI.getValue());
+    window
+        .toJSON(window.editorAPI.getValue())
+        .then((result) => debouncedHandler(result));
 };
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
@@ -206,9 +215,9 @@ function waitForEditorAPI() {
     });
 }
 
-await waitForEditorAPI();
-window.editorAPI.loadValue(fileStore[mainFile] ?? "");
-renderSidebar();
+// await waitForEditorAPI();
+// window.editorAPI.loadValue(await window.toCurrent(fileStore[name] ?? ""));
+window.renderSidebar = renderSidebar;
 function isTextFile(file) {
     const textMimes = [
         "text/",

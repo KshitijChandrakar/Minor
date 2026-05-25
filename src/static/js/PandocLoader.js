@@ -23,15 +23,15 @@ export function loadPandoc() {
     return pandocReadyPromise;
 }
 
-export function toJSON(text) {
-    window.pandocModule
+export function toJSON(text1) {
+    return window.pandocModule
         .convert(
             {
                 from: window.formatMap[window.currentState],
                 to: "json",
                 "output-file": "output.txt",
             },
-            window.editorAPI.getValue(),
+            text1,
         )
         .then((result) => result.files["output.txt"].text())
         .then((text) => {
@@ -41,18 +41,19 @@ export function toJSON(text) {
         })
         .catch((error) => {
             console.error("Conversion failed:", error);
+            return null;
         });
 }
 
-export function toCurrent(text) {
-    window.pandocModule
+export function toCurrent(text1) {
+    return window.pandocModule
         .convert(
             {
                 to: window.formatMap[window.currentState],
                 from: "json",
                 "output-file": "output.txt",
             },
-            window.editorAPI.getValue(),
+            text1,
         )
         .then((result) => result.files["output.txt"].text())
         .then((text) => {
@@ -62,6 +63,7 @@ export function toCurrent(text) {
         })
         .catch((error) => {
             console.error("Conversion failed:", error);
+            return null;
         });
 }
 

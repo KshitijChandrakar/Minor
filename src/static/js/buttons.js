@@ -70,7 +70,7 @@ async function setState(newState) {
 
     updateButtonStyles();
 
-    fileStore[activeFile] = window.editorAPI.getValue();
+    fileStore[activeFile] = await window.toJSON(window.editorAPI.getValue());
 
     // Convert every file individually from old format → new format.
     // We also keep a typst-converted copy of the main file for the preview.
@@ -107,7 +107,7 @@ async function setState(newState) {
         fileStore[name] = content;
     }
 
-    window.editorAPI.loadValue(fileStore[activeFile] ?? "");
+    window.editorAPI.loadValue(await window.toCurrent(fileStore[name] ?? ""));
 
     // Update the preview using the main file.
     // If the new format is Typst, preview directly.
