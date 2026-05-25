@@ -81,7 +81,6 @@ export function syncFilesToTypst() {
     }
 }
 
-export let firstRendered = false;
 
 export const previewSvg = (mainContent) => {
     if (mainContent === lastContent || !mainContent.trim()) return;

@@ -23,6 +23,28 @@ export function loadPandoc() {
     return pandocReadyPromise;
 }
 
+
+export function toTypst(text1) {
+    return window.pandocModule
+        .convert(
+            {
+                from: window.formatMap[window.currentState],
+                to: window.formatMap["Typst"],
+                "output-file": "output.txt",
+            },
+            text1,
+        )
+        .then((result) => result.files["output.txt"].text())
+        .then((text) => {
+            // Use the text result here
+            // console.log(text);
+            return text;
+        })
+        .catch((error) => {
+            console.error("Conversion failed:", error);
+            return null;
+        });
+}
 export function toJSON(text1) {
     return window.pandocModule
         .convert(
@@ -69,3 +91,4 @@ export function toCurrent(text1) {
 
 window.toCurrent = toCurrent;
 window.toJSON = toJSON;
+window.toTypst = toTypst;
