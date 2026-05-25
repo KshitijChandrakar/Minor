@@ -3,7 +3,6 @@ import { loadTypst } from "./TypstLoader.js";
 import { fetchInitialFiles, fileStore, mainFile } from "./files.js";
 import { waitForEditorAPI } from "./editor.js";
 import { SidebarManager } from "./sidebar.js";
-import { previewSvg } from "./main.js";
 
 window.projectId = window.location.pathname.match(/\/editor\/([^\/?#]+)/)?.[1];
 
@@ -18,7 +17,6 @@ loadPandoc()
     })
     .then(() => {
         console.log("Loaded Typst");
-        previewSvg(fileStore[mainFile] ?? "");
         return waitForEditorAPI;
     })
     .then((editorAPI) => {
@@ -28,14 +26,14 @@ loadPandoc()
     .then(() => {
         // Load the content of the main file into the editor
         console.log("Got server's Filestore", fileStore);
-        return window.toCurrent(fileStore[mainFile]);
+        return window.toTypst(fileStore[mainFile]);
     })
     .then((result) => {
         window.editorAPI.loadValue(result);
         console.log("Loaded value into editor", result);
         window.renderSidebar();
         console.log("Rendered Sidebar");
-        previewSvg(result);
+        window.debouncedHandler(result);
     })
     .catch((error) => {
         console.warn("Initialisation failed", error);

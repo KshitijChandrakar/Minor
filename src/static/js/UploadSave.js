@@ -1,14 +1,17 @@
 import { debounce } from "./HelperFunctions.js";
 import { filesChanged, activeFile, fileStore } from "./files.js";
 
-export async function SaveToServer(s) {
+export async function SaveToServer() {
     // Check if the active file has been changed
+
     if (filesChanged[activeFile] != true) return;
 
+
     // Get the content from fileStore if the file hasn't been changed
-    const fileContent = await window.toJSON(fileStore[activeFile]);
+    const fileContent = fileStore[activeFile];
     let projectId = window.projectId;
 
+    console.log("Trying to save with", fileContent);
     // If you want to only send the active file that has changed:
     const activeFilePayload = {
         [projectId]: [
@@ -24,7 +27,7 @@ export async function SaveToServer(s) {
             headers: {
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify(activeFilePayload), // or payload for multiple files
+            body: JSON.stringify(activeFilePayload),
         });
 
         if (!response.ok) {
@@ -32,7 +35,7 @@ export async function SaveToServer(s) {
         }
 
         const result = await response.json();
-        console.log("Success:", result);
+        console.log("Successfully Saved:", result);
 
         return result;
     } catch (error) {

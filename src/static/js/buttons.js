@@ -1,5 +1,4 @@
 import { fileStore, mainFile, activeFile, renderSidebar } from "./files.js";
-import { previewSvg } from "./main.js";
 const buttonOptions = ["Typst", "Markdown", "LaTeX", "HTML"];
 
 // Exposed globally so main.js debouncedHandler can read it
@@ -70,6 +69,5 @@ async function setState(newState) {
         await window.toCurrent(fileStore[activeFile] ?? ""),
     );
 
-    previewSvg(await window.toTypst(fileStore[mainFile] ?? ""));
     renderSidebar();
 }

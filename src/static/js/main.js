@@ -15,46 +15,6 @@ const contentDiv = document.getElementById("content");
 let LivePreview = document.getElementById("checkboxLivePreview");
 let compileButton = document.getElementById("compile");
 
-// ─── Typst loading ───────────────────────────────────────────────────────────
-// let typstLoaded = false;
-// let typstLoadingPromise = null;
-//
-// window.loadTypst = async function () {
-//     if (typstLoaded && typeof $typst !== "undefined") return;
-//     if (typstLoadingPromise) return typstLoadingPromise;
-//
-//     typstLoadingPromise = new Promise((resolve, reject) => {
-//         const typstScript = document.createElement("script");
-//         typstScript.type = "module";
-//         typstScript.src = "/static/js/typst.js";
-//         typstScript.id = "typst";
-//         typstScript.onload = () => {
-//             const checkTypst = () => {
-//                 if (typeof $typst !== "undefined") {
-//                     typstLoaded = true;
-//                     resolve();
-//                 } else {
-//                     setTimeout(checkTypst, 100);
-//                 }
-//             };
-//             checkTypst();
-//         };
-//         typstScript.onerror = () => reject(new Error("Failed to load Typst"));
-//         document.head.appendChild(typstScript);
-//     });
-//
-//     return typstLoadingPromise;
-// };
-//
-// loadTypst()
-//     .then(() => {
-//         console.log("Loaded Typst");
-//         previewSvg(fileStore[mainFile] ?? "");
-//     })
-//     .catch((err) => {
-//         console.error("Failed to load Typst:", err);
-//     });
-//
 // ─── Preview ─────────────────────────────────────────────────────────────────
 let lastContent = null;
 
@@ -80,7 +40,6 @@ export function syncFilesToTypst() {
         }
     }
 }
-
 
 export const previewSvg = (mainContent) => {
     if (mainContent === lastContent || !mainContent.trim()) return;
@@ -120,53 +79,24 @@ function buildFilesPayload(entryName) {
 
 // ─── Compilation core (used by both auto‑preview and manual compile) ─────────
 async function performCompilation(value) {
-    const currentFormat = window.currentState || "Typst";
-
-    if (currentFormat === "Typst") {
-        const mainContent =
-            activeFile === mainFile ? value : fileStore[mainFile];
-        previewSvg(mainContent ?? "");
-        return;
-    }
-
-    // Pandoc path – `formatMap` should be defined elsewhere (e.g., buttons.js)
-    const fromFormat = formatMap[currentFormat];
-    if (!fromFormat || !window.pandocModule) return;
-
-    const entryContent = fileStore[mainFile] ?? "";
-    const filesPayload = buildFilesPayload(mainFile);
-
-    try {
-        const compile_result = await window.pandocModule.convert(
-            {
-                from: fromFormat,
-                to: "typst",
-                "output-file": "output.txt",
-                "resource-path": ["."],
-            },
-            entryContent,
-            filesPayload,
-        );
-
-        if (compile_result.files?.["output.txt"]) {
-            previewSvg(await compile_result.files["output.txt"].text());
-        }
-    } catch (error) {
-        console.error("Conversion failed:", error);
-    }
+    const mainContent = await window.toTypst(fileStore[mainFile]);
+    previewSvg(mainContent ?? "");
+    return;
 }
 
-// ─── Debounced input handler – respects live preview checkbox ────────────────
+// ─── Debounced input handler –  ────────────────
 const debouncedHandler = debounce(async (value) => {
-    fileStore[activeFile] = value;
-
-    // Only auto‑compile if live preview is enabled
     if (!LivePreview.checked) return;
-
     await performCompilation(value);
 }, 1000);
 
 window.debouncedHandler = debouncedHandler;
+
+const saveFileToFilestore = debounce(async () => {
+    fileStore[activeFile] = await window.toJSON(window.editorAPI.getValue());
+}, 500);
+
+window.saveFileToFilestore = saveFileToFilestore;
 
 // ─── Live preview checkbox & compile button ──────────────────────────────────
 LivePreview.addEventListener("change", (e) => {
@@ -179,7 +109,6 @@ compileButton.addEventListener("click", () => {
     window.toJSON(window.editorAPI.getValue()).then((result) => {
         currentValue = result;
     });
-    fileStore[activeFile] = currentValue;
     performCompilation(currentValue);
 });
 

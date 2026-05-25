@@ -235,9 +235,9 @@ function EditorProvider({ children }) {
     const handleKeyUp = useCallback(
         (event) => {
             const text = getValue(editor);
-            if (window.debouncedHandler) {
-                window.debouncedHandler(text);
-            }
+
+            window.saveFileToFilestore();
+            window.debouncedHandler(text);
             debouncedOutliner();
             debouncedSave(text);
         },

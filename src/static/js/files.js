@@ -31,8 +31,7 @@ export function putFile(name, content) {
 }
 
 function syncFileToServer(name, content) {
-    const projectId = window.projectId; // replace with however you get the project ID
-
+    const projectId = window.projectId; 
     fetch("/api/filesChange", {
         method: "POST",
         headers: {
