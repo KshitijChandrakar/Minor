@@ -15,7 +15,7 @@ urlpatterns = [
     # Editor URLS
     path("editor/<str:projectId>", views.editor),
     path("editor1", views.main),
-    path("testing", views.testing),
+    path("testing/<str:name>", views.testing),
     # API Definitions
     path("api/filesFetch/<str:projectID>", api.filesFetch),
     path("api/filesChange", api.filesChange),

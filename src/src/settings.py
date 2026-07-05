@@ -137,8 +137,9 @@ STATICFILES_DIRS = [
 ]
 
 # Where static files are collected for production
-STATIC_ROOT = os.path.join(BASE_DIR, "static")
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
+WHITENOISE_AUTOREFRESH = True
 
 # settings.py
 AUTH_USER_MODEL = "mainUI.User"

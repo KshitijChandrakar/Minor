@@ -19,4 +19,4 @@ def sidebar(request):
 
 
 def testing(request, name):
-    return render(request, f"mainUI/{name}.html")
+    return render(request, f"mainUI/testing{name}.html")
